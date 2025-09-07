@@ -73,7 +73,7 @@ global class FormulaFilter {
 		List<SObject> triggerNew,
 		List<SObject> triggerOld
 	) {
-		FormulaFilter.Result result = new FormulaFilter.Result();
+		FormulaFilter.Result result = new FormulaFilter.Result(triggerNew.getSObjectType());
 		String entryCriteriaFormula = this.triggerActionConfiguration
 			?.Entry_Criteria__c;
 
@@ -199,9 +199,10 @@ global class FormulaFilter {
 		 */
 		public List<SObject> triggerOld;
 
-		private Result() {
-			this.triggerNew = new List<SObject>();
-			this.triggerOld = new List<SObject>();
+		private Result(SObjectType sobjectType) {
+            Type listType = Type.forName('List<' + sobjectType + '>');
+			this.triggerNew = (List<SObject>) listType.newInstance();
+			this.triggerOld = (List<SObject>) listType.newInstance();
 		}
 	}
 }

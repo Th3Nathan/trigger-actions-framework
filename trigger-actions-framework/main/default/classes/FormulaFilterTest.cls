@@ -37,6 +37,34 @@ global class FormulaFilterTest {
 	);
 	private static IllegalArgumentException caught;
 
+
+	@IsTest
+	private static void recordListShouldPreserveSobjectTypeIfEntryCriteriaSet() {
+		configuration.Entry_Criteria__c = 'true';
+
+		FormulaFilter filter = new FormulaFilter(
+			configuration,
+			TriggerOperation.BEFORE_UPDATE,
+			ACCOUNT_SOBJECT_NAME
+		);
+
+		FormulaFilter.Result result = filter.filterByEntryCriteria(
+			triggerNew,
+			triggerOld
+		);
+
+		System.Assert.areEqual(
+			Account.SObjectType,
+			result.triggerNew.getSObjectType(),
+			'The SObject type of triggerNew should be Account'
+		);
+		System.Assert.areEqual(
+			Account.SObjectType,
+			result.triggerOld.getSObjectType(),
+			'The SObject type of triggerOld should be Account'
+		);
+	}	
+
 	@IsTest
 	private static void noFormulaShouldProcessAllRecords() {
 		FormulaFilter filter = new FormulaFilter(
